@@ -468,7 +468,8 @@ def gym(conn):
             best[exercise] = (estimate, unit, weight, reps, date)
     _write_if_changed(os.path.join(folder, "sets.csv"), _csv_text(
         ["date", "exercise", "target", "set", "weight", "unit", "reps", "volume", "est_1rm", "week", "day", "session", "notes"], set_rows))
-    done = [s for s in sessions if s[3] is not None]
+    done = [s for s in sessions if s[3] is not None and s[6] in DAY_ORDER]
+    accessories = [s for s in sessions if s[3] is not None and s[6] == "Accessories"]
     session_rows = []
     for s in sessions:
         own = [r for r in sets if r[0] == s[0]]
@@ -485,6 +486,7 @@ def gym(conn):
         week, day = (week, DAY_ORDER[index]) if index < 6 else (week + 1, DAY_ORDER[0])
     lines = ["# Gym progress", "", "Built from the log kept by /gym. Do not edit: it is rebuilt automatically.", "",
              f"Workouts completed: {len(done)} of {len({(p[0], p[1]) for p in program})}",
+             f"Accessories days: {len(accessories)} (incline treadmill, neck, traps, farmer carries, abs; not part of the program count)",
              f"Sets logged: {len(set_rows)}", f"Total volume: {sum(r[7] for r in set_rows):,.0f}", f"Next workout: Week {week} {day}", "", "## Next workout plan", ""]
     lines += [f"- {p[3]}: {p[4]}" for p in program if p[0] == week and p[1] == day]
     lines += ["", "## Best estimated 1RM", ""]

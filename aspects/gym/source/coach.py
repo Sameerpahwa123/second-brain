@@ -12,7 +12,7 @@ def open_row():
     rs=sessions()
     return rs[-1] if rs and S.cell(rs[-1],4).value is None else None
 def nxt():
-    done=[(S.cell(r,6).value,S.cell(r,7).value) for r in sessions() if S.cell(r,4).value is not None]
+    done=[(S.cell(r,6).value,S.cell(r,7).value) for r in sessions() if S.cell(r,4).value is not None and S.cell(r,7).value in ORDER]
     if not done: return 1,ORDER[0]
     w,d=done[-1]; i=ORDER.index(d)+1
     return (w,ORDER[i]) if i<6 else (w+1,ORDER[0])
@@ -31,9 +31,15 @@ if c=="next":
     w,d=nxt(); print(f"Week {w} {d}"); plan(w,d)
 elif c=="start":
     if open_row(): sys.exit("A workout is already open")
-    w,d=nxt(); r=S.max_row+1; n=len(sessions())+1
+    w,d=nxt()
+    if a:  # start DAY: a program day out of order (e.g. "Legs 2") or "Accessories"
+        d=" ".join(a)
+        if d!="Accessories" and d not in ORDER: sys.exit(f"Unknown day {d}. Use one of: {', '.join(ORDER)}, Accessories")
+    r=S.max_row+1; n=len(sessions())+1
     put(S,r,[n,now.strftime("%Y-%m-%d"),now.strftime("%H:%M"),None,None,w,d]); totals(r)
-    print(f"Session {n} started {now:%Y-%m-%d %H:%M}: Week {w} {d}"); plan(w,d)
+    print(f"Session {n} started {now:%Y-%m-%d %H:%M}: Week {w} {d}")
+    if d=="Accessories": print("  Incline treadmill, neck, traps, farmer carries, abs (log each with set; not part of the 54)")
+    else: plan(w,d)
 elif c=="set":
     r=open_row()
     if not r: sys.exit("No open workout")
@@ -60,9 +66,10 @@ elif c=="history":
     for r in rows[-int(a[1]) if len(a)>1 else -12:]: print(f"{r[0]} W{r[1]} {r[2]} {r[3]} set {r[4]}: {r[5]:g} {r[6]} x {r[7]}")
     if not rows: print("No history for",a[0])
 elif c=="progress":
-    done=sum(1 for r in sessions() if S.cell(r,4).value is not None)
+    done=sum(1 for r in sessions() if S.cell(r,4).value is not None and S.cell(r,7).value in ORDER)
+    acc=sum(1 for r in sessions() if S.cell(r,4).value is not None and S.cell(r,7).value=="Accessories")
     sets=[[T.cell(x,i).value for i in (5,6,8,9,10)] for x in range(2,T.max_row+1) if T.cell(x,1).value is not None]
-    print(f"Workouts: {done}/54 | Sets: {len(sets)} | Volume: {sum(s[2]*s[4] for s in sets):,.0f}")
+    print(f"Workouts: {done}/54 | Accessories days: {acc} | Sets: {len(sets)} | Volume: {sum(s[2]*s[4] for s in sets):,.0f}")
     for l in ("Squat","Bench","Deadlift","OHP"):
         rm=[s for s in sets if s[0]==l and s[1].endswith("RM")]
         if rm:

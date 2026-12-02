@@ -34,7 +34,7 @@ elif c=="start":
     w,d=nxt()
     if a:  # start DAY: a program day out of order (e.g. "Legs 2") or "Accessories"
         d=" ".join(a)
-        if d not in ("Accessories","Arms") and d not in ORDER: sys.exit(f"Unknown day {d}. Use one of: {', '.join(ORDER)}, Accessories, Arms")
+        if d not in ("Accessories","Arms","All Day") and d not in ORDER: sys.exit(f"Unknown day {d}. Use one of: {', '.join(ORDER)}, Accessories, Arms, All Day")
     r=S.max_row+1; n=len(sessions())+1
     put(S,r,[n,now.strftime("%Y-%m-%d"),now.strftime("%H:%M"),None,None,w,d]); totals(r)
     print(f"Session {n} started {now:%Y-%m-%d %H:%M}: Week {w} {d}")
